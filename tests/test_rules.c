@@ -1,5 +1,5 @@
 /*
- * Tests des règles du jeu — lancés avec `make test` (et par la CI GitHub).
+ * Tests des règles du jeu — lancés avec make test (et par la CI GitHub).
  */
 
 #include <stdio.h>
@@ -19,7 +19,7 @@ static int failures = 0;
         }                                                 \
     } while (0)
 
-/* Clignotant horizontal centré en (5, 5) :  . . .  /  X X X  /  . . . */
+/* Clignotant horizontal centré en (5, 5) : . . . / X X X / . . . */
 static Cell **createBlinker(void)
 {
     Cell **grid = createEmptyGrid();
@@ -68,11 +68,58 @@ static void testBlinker(void)
     freeGrid(grid);
 }
 
+static void testCountAliveCells(void)
+{
+    printf("countAliveCells\n");
+    Cell **grid = createEmptyGrid();
+
+    if (grid == NULL) {
+        CHECK(0, "la grille de test est allouée");
+        return;
+    }
+
+    CHECK(countAliveCells(grid) == 0, "une grille vide a 0 cellule vivante");
+
+    grid[0][0].status = ALIVE;
+    grid[1][1].status = ALIVE;
+    grid[2][2].status = ALIVE;
+
+    CHECK(countAliveCells(grid) == 3, "la grille contient 3 cellules vivantes");
+    freeGrid(grid);
+}
+
+static void testGridsAreEqual(void)
+{
+    printf("gridsAreEqual\n");
+    Cell **a = createEmptyGrid();
+    Cell **b = createEmptyGrid();
+
+    if (a == NULL || b == NULL) {
+        CHECK(0, "les deux grilles de test sont allouées");
+        freeGrid(a);
+        freeGrid(b);
+        return;
+    }
+
+    CHECK(gridsAreEqual(a, b) == 1, "deux grilles vides sont identiques");
+
+    b[3][4].status = ALIVE;
+    CHECK(gridsAreEqual(a, b) == 0, "des grilles différentes ne sont pas égales");
+
+    a[3][4].status = ALIVE;
+    CHECK(gridsAreEqual(a, b) == 1, "deux grilles redevenues identiques sont égales");
+
+    freeGrid(a);
+    freeGrid(b);
+}
+
 int main(void)
 {
     testNextState();
     testCountNeighbours();
     testBlinker();
+    testCountAliveCells();
+    testGridsAreEqual();
 
     if (failures > 0) {
         printf("\n%d test(s) en échec\n", failures);
